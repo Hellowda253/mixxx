@@ -12,6 +12,7 @@ class EffectsManager;
 class Library;
 class PlayerManager;
 class RecordingManager;
+class Track;
 class QTcpServer;
 class QTcpSocket;
 
@@ -65,7 +66,7 @@ class LocalApiServer : public QObject {
   private:
     QJsonObject handleRequest(const HttpRequest& req, int* pStatusCode);
     QJsonObject buildStateSnapshot() const;
-    QJsonObject trackToJson(const class Track* pTrack) const;
+    QJsonObject trackToJson(const Track* pTrack) const;
     QJsonObject playerToJson(const QString& group) const;
 
     void sendJsonResponse(

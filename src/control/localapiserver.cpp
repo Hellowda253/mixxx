@@ -683,7 +683,8 @@ QJsonObject LocalApiServer::handleRequest(const HttpRequest& req, int* pStatusCo
             return QJsonObject{{"ok", false}, {"error", QStringLiteral("Library unavailable")}};
         }
         const int trackIdInt = body.value("track_id").toInt(0);
-        const TrackId tid(QVariant(trackIdInt));
+        const QVariant trackIdVar(trackIdInt);
+        const TrackId tid(trackIdVar);
         if (!tid.isValid()) {
             *pStatusCode = 400;
             return QJsonObject{{"ok", false}, {"error", QStringLiteral("Valid track_id required")}};
@@ -740,7 +741,8 @@ QJsonObject LocalApiServer::handleRequest(const HttpRequest& req, int* pStatusCo
         QList<TrackId> ids;
         const QJsonArray idArr = body.value("track_ids").toArray();
         for (const QJsonValue& v : idArr) {
-            const TrackId tid(QVariant(v.toInt(0)));
+            const QVariant idVar(v.toInt(0));
+            const TrackId tid(idVar);
             if (tid.isValid()) {
                 ids.append(tid);
             }
