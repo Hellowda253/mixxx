@@ -755,6 +755,8 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/control/controlobject.cpp
   src/control/controlobjectscript.cpp
   src/control/controlpotmeter.cpp
+  src/control/localapiserver.cpp
+  src/control/oscserver.cpp
   src/control/controlproxy.cpp
   src/control/controlpushbutton.cpp
   src/control/controlttrotary.cpp
@@ -1388,6 +1390,8 @@ target_precompile_headers(mixxx-lib PUBLIC
   src/control/controlobject.h
   src/control/controlobjectscript.h
   src/control/controlpotmeter.h
+  src/control/localapiserver.h
+  src/control/oscserver.h
   src/control/controlproxy.h
   src/control/controlpushbutton.h
   src/control/controlsortfiltermodel.h
@@ -2150,6 +2154,7 @@ if(BUILD_TESTING)
     src/test/controlobjectaliastest.cpp
     src/test/controlobjectscripttest.cpp
     src/test/controlpotmetertest.cpp
+    src/test/oscserver_test.cpp
     src/test/coreservicestest.cpp
     src/test/coverartcache_test.cpp
     src/test/coverartutils_test.cpp

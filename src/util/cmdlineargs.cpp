@@ -96,7 +96,16 @@ CmdlineArgs::CmdlineArgs()
                   QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)
                           .append("/"))
 #endif
-{
+          ,
+          m_oscDisabled(false),
+          m_oscPortInSet(false),
+          m_oscPortOutSet(false),
+          m_oscHostOutSet(false),
+          m_oscPortIn(11119),
+          m_oscPortOut(11118),
+          m_apiDisabled(false),
+          m_apiPortSet(false),
+          m_apiPort(11121) {
 }
 
 namespace {
@@ -360,6 +369,52 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
             QStringLiteral("style"));
     parser.addOption(styleOption);
 
+    const QCommandLineOption oscDisable(
+            QStringLiteral("no-osc"),
+            forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
+                                      "Disable the OSC server at startup.")
+                            : QString());
+    parser.addOption(oscDisable);
+
+    const QCommandLineOption oscPortIn(
+            QStringLiteral("osc-port-in"),
+            forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
+                                      "OSC UDP port for incoming commands (default 11119).")
+                            : QString(),
+            QStringLiteral("port"));
+    parser.addOption(oscPortIn);
+
+    const QCommandLineOption oscPortOut(
+            QStringLiteral("osc-port-out"),
+            forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
+                                      "OSC UDP port for outgoing feedback (default 11118).")
+                            : QString(),
+            QStringLiteral("port"));
+    parser.addOption(oscPortOut);
+
+    const QCommandLineOption oscHostOut(
+            QStringLiteral("osc-host-out"),
+            forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
+                                      "Host for OSC feedback datagrams (default 127.0.0.1).")
+                            : QString(),
+            QStringLiteral("host"));
+    parser.addOption(oscHostOut);
+
+    const QCommandLineOption apiDisable(
+            QStringLiteral("no-api"),
+            forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
+                                      "Disable the local loopback HTTP/JSON API server at startup.")
+                            : QString());
+    parser.addOption(apiDisable);
+
+    const QCommandLineOption apiPort(
+            QStringLiteral("api-port"),
+            forUserFeedback ? QCoreApplication::translate("CmdlineArgs",
+                                      "Local loopback HTTP/JSON API port (default 11121).")
+                            : QString(),
+            QStringLiteral("port"));
+    parser.addOption(apiPort);
+
     const QCommandLineOption helpOption = parser.addHelpOption();
     const QCommandLineOption versionOption = parser.addVersionOption();
 
@@ -444,6 +499,26 @@ bool CmdlineArgs::parse(const QStringList& arguments, CmdlineArgs::ParseMode mod
 #endif
     m_safeMode = parser.isSet(safeMode) || parser.isSet(safeModeDeprecated);
     m_debugAssertBreak = parser.isSet(debugAssertBreak) || parser.isSet(debugAssertBreakDeprecated);
+
+    m_oscDisabled = parser.isSet(oscDisable);
+    if (parser.isSet(oscPortIn)) {
+        m_oscPortInSet = true;
+        m_oscPortIn = parser.value(oscPortIn).toInt();
+    }
+    if (parser.isSet(oscPortOut)) {
+        m_oscPortOutSet = true;
+        m_oscPortOut = parser.value(oscPortOut).toInt();
+    }
+    if (parser.isSet(oscHostOut)) {
+        m_oscHostOutSet = true;
+        m_oscHostOut = parser.value(oscHostOut);
+    }
+
+    m_apiDisabled = parser.isSet(apiDisable);
+    if (parser.isSet(apiPort)) {
+        m_apiPortSet = true;
+        m_apiPort = parser.value(apiPort).toInt();
+    }
 
     m_musicFiles = parser.positionalArguments();
 

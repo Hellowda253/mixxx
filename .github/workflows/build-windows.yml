@@ -1,0 +1,108 @@
+name: Build Windows Custom Mixxx
+
+on:
+  push:
+    branches:
+      - custom-osc
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows 2022 (MSVC x64)
+    runs-on: windows-2022
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Fetch tags if needed
+        run: git fetch origin --force --tags
+
+      - name: Set up CMake
+        uses: jwlawson/actions-setup-cmake@v2.2
+        with:
+          cmake-version: "3.21.x"
+
+      - name: Set up MSVC Developer Command Prompt
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Get build environment name
+        run: tools/windows_buildenv.bat name
+
+      - name: Set up Windows build environment
+        shell: cmd
+        run: tools/windows_buildenv.bat setup
+        env:
+          BUILDENV_BASEPATH: C:\buildenv
+          BUILDENV_RELEASE: "TRUE"
+
+      - name: Create build directory
+        run: mkdir build
+
+      - name: Configure
+        working-directory: build
+        env:
+          CC: cl
+          CXX: cl
+        run: >-
+          cmake
+          -DBULK=ON
+          -DFFMPEG=OFF
+          -DHSS1394=ON
+          -DLOCALECOMPARE=ON
+          -DMAD=ON
+          -DMEDIAFOUNDATION=ON
+          -DMODPLUG=ON
+          -DQT6=ON
+          -DWAVPACK=ON
+          -DVCPKG_TARGET_TRIPLET=x64-windows-release
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_PREFIX_PATH="${{ env.CMAKE_PREFIX_PATH }}"
+          -DWARNINGS_FATAL=ON
+          -DDEBUG_ASSERTIONS_FATAL=OFF
+          -DBATTERY=ON
+          -DBROADCAST=ON
+          -DDOWNLOAD_MANUAL=OFF
+          -DHID=ON
+          -DKEYFINDER=ON
+          -DLILV=ON
+          -DOPUS=ON
+          -DQTKEYCHAIN=ON
+          -DVINYLCONTROL=ON
+          -DCMAKE_VERBOSE_MAKEFILE=OFF
+          -L
+          ..
+
+      - name: Set up MSVC problem matcher
+        uses: ammaraskar/msvc-problem-matcher@0.3.0
+
+      - name: Build
+        working-directory: build
+        env:
+          CC: cl
+          CXX: cl
+        run: cmake --build . --config RelWithDebInfo
+
+      - name: Run OscAndApiServerTest
+        working-directory: build
+        env:
+          QT_QPA_PLATFORM: windows
+          GTEST_COLOR: "1"
+          CTEST_PARALLEL_LEVEL: "1"
+          CTEST_OUTPUT_ON_FAILURE: "1"
+        run: ctest --timeout 45 -R OscAndApiServerTest
+
+      - name: Package MSI Installer
+        working-directory: build
+        run: cpack -G WIX -V
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v7.0.0
+        with:
+          name: mixxx-custom-osc-win64
+          path: build/*.msi

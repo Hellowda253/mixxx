@@ -27,6 +27,8 @@ namespace mixxx {
 
 class ControlIndicatorTimer;
 class DbConnectionPool;
+class LocalApiServer;
+class OscServer;
 class ScreensaverManager;
 
 class CoreServices : public QObject {
@@ -145,6 +147,8 @@ class CoreServices : public QObject {
 
     std::unique_ptr<SkinControls> m_pSkinControls;
     std::unique_ptr<ControlPushButton> m_pTouchShift;
+    std::unique_ptr<OscServer> m_pOscServer;
+    std::unique_ptr<LocalApiServer> m_pLocalApiServer;
 
     Timer m_runtime_timer;
     const CmdlineArgs& m_cmdlineArgs;

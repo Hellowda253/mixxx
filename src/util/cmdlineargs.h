@@ -82,6 +82,38 @@ class CmdlineArgs final {
         return m_scaleFactor;
     }
 
+    bool getOscDisabled() const {
+        return m_oscDisabled;
+    }
+    bool getOscPortInSet() const {
+        return m_oscPortInSet;
+    }
+    bool getOscPortOutSet() const {
+        return m_oscPortOutSet;
+    }
+    bool getOscHostOutSet() const {
+        return m_oscHostOutSet;
+    }
+    int getOscPortIn() const {
+        return m_oscPortIn;
+    }
+    int getOscPortOut() const {
+        return m_oscPortOut;
+    }
+    const QString& getOscHostOut() const {
+        return m_oscHostOut;
+    }
+
+    bool getApiDisabled() const {
+        return m_apiDisabled;
+    }
+    bool getApiPortSet() const {
+        return m_apiPortSet;
+    }
+    int getApiPort() const {
+        return m_apiPort;
+    }
+
   private:
     enum class ParseMode {
         Initial,
@@ -115,4 +147,14 @@ class CmdlineArgs final {
     QString m_resourcePath;
     QString m_timelinePath;
     QString m_styleName;
+    bool m_oscDisabled;
+    bool m_oscPortInSet;
+    bool m_oscPortOutSet;
+    bool m_oscHostOutSet;
+    int m_oscPortIn;
+    int m_oscPortOut;
+    QString m_oscHostOut;
+    bool m_apiDisabled;
+    bool m_apiPortSet;
+    int m_apiPort;
 };
